@@ -1,41 +1,59 @@
-"""Khởi tạo (seed) tài khoản admin đầu tiên cho hệ thống xác thực (chỉ cần chạy một lần).
+"""Create or reset the default admin account with a password entered securely.
 
-Chạy từ thư mục gốc dự án:  python -m api.seed_admin
-Tạo tài khoản admin@local.dev với mật khẩu ngẫu nhiên và in ra MỘT LẦN DUY NHẤT —
-hãy lưu lại ngay, sau đó đổi mật khẩu qua luồng Quên mật khẩu (Forgot-password).
+Run from the project root: python -m api.seed_admin
 """
-import secrets
+from getpass import getpass
 
 from .auth_utils import hash_password
 from .database import SessionLocal
-from .models import User
+from .models import User, UserSession
 
 ADMIN_EMAIL = "admin@local.dev"
 
 
-def main():
-    # Mở một session kết nối tới cơ sở dữ liệu
+def _prompt_password() -> str:
+    while True:
+        password = getpass("New admin password (8-128 characters): ")
+        if not 8 <= len(password) <= 128:
+            print("Password must be between 8 and 128 characters.")
+            continue
+
+        confirmation = getpass("Confirm admin password: ")
+        if password != confirmation:
+            print("Passwords do not match. Try again.")
+            continue
+        return password
+
+
+def main() -> None:
+    password_hash = hash_password(_prompt_password())
     db = SessionLocal()
     try:
-        # Kiểm tra xem tài khoản admin đã tồn tại chưa để tránh tạo trùng
-        if db.query(User).filter(User.email == ADMIN_EMAIL).first():
-            print(f"[seed_admin] {ADMIN_EMAIL} already exists — nothing to do")
-            return
+        user = db.query(User).filter(User.email == ADMIN_EMAIL).first()
+        if user is None:
+            user = User(email=ADMIN_EMAIL)
+            db.add(user)
+            action = "Created"
+        else:
+            action = "Updated"
 
-        # Sinh mật khẩu ngẫu nhiên an toàn bằng secrets (ví dụ: "Vx3k-9Qp2Lm7")
-        password = secrets.token_urlsafe(12)
-        # Tạo bản ghi User với quyền admin (mật khẩu được băm trước khi lưu)
-        db.add(User(email=ADMIN_EMAIL, password_hash=hash_password(password),
-                    full_name="Administrator", role="admin", is_active=True))
+        user.password_hash = password_hash
+        user.full_name = "Administrator"
+        user.role = "admin"
+        user.is_active = True
+
+        if user.id is not None:
+            (db.query(UserSession)
+             .filter(UserSession.user_id == user.id)
+             .delete(synchronize_session=False))
+
         db.commit()
-
-        # In thông tin đăng nhập ra terminal một lần duy nhất vì mật khẩu không được lưu dạng thuần
-        print("[seed_admin] Created user:")
-        print(f"    email:     {ADMIN_EMAIL}")
-        print(f"    password:  {password}")
-        print("    (shown only once — save it now)")
+        print(f"[seed_admin] {action} admin account: {ADMIN_EMAIL}")
+        print("[seed_admin] Existing sessions have been revoked.")
+    except Exception:
+        db.rollback()
+        raise
     finally:
-        # Luôn đóng session DB dù chạy thành công hay gặp lỗi
         db.close()
 
 
