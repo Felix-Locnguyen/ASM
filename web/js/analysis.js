@@ -1,5 +1,5 @@
 /* Analysis page: dataset EDA + model evaluation charts (GET /api/evaluation) */
-const API = "http://127.0.0.1:8000/api";
+const API = "/api";
 const COLORS = { High: "#dc2626", Medium: "#f59e0b", Low: "#16a34a" };
 
 const fmtInt = (n) => Number(n).toLocaleString("en-US");

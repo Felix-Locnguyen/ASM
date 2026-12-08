@@ -1,5 +1,5 @@
 /* Prediction page: enter an order -> POST /api/predict -> show result + history */
-const API = "http://127.0.0.1:8000/api";
+const API = "/api";
 
 const fmtInt = (n) => Number(n).toLocaleString("en-US");
 const fmtMoney = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });

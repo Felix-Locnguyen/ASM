@@ -11,7 +11,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 # Reuse the `ml` layer's DB URL builder to keep API and training in sync
-from ASM.ASM.ml.common import database_url
+from ml.common import database_url
 
 # Database connection string for the API
 DATABASE_URL = database_url()

@@ -12,12 +12,11 @@ Run: uvicorn api.main:app --reload
 """
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
-# from api import config             
-# from api import models                  
-from ASM.ASM.api.database import Base, engine      
-from ASM.ASM.api.routers import auth, evaluation, health, invoices, predictions
-from ASM.ASM.api.routers import stats 
+from api.database import Base, engine
+from api.routers import auth, evaluation, health, invoices, predictions, stats
+from api.config import ROOT_DIR
 
 Base.metadata.create_all(bind=engine)  # create predictions table if missing
 
@@ -44,3 +43,5 @@ app.include_router(invoices.router, prefix="/api")
 app.include_router(stats.router, prefix="/api")
 app.include_router(evaluation.router, prefix="/api")
 app.include_router(auth.router, prefix="/api")
+
+app.mount("/", StaticFiles(directory=ROOT_DIR / "web", html=True), name="web")

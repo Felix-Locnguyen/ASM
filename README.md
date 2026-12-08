@@ -101,7 +101,9 @@ curl -X POST http://127.0.0.1:8000/api/predict \
 # 0. Environment (Python 3.11+, Postgres running)
 source .venv/bin/activate
 pip install -r requirements.txt
-# Default DATABASE_URL: Supabase IPv4 pooler (ml/common.py; see .env.example)
+# Set DATABASE_URL (and SMTP_* if needed) in .env, then export its values:
+cp .env.example .env
+set -a && source .env && set +a
 # Local alternative: postgresql+psycopg2://postgres:123456@localhost:5432/ASM (env override)
 
 # 1. ML — 5 steps in order
@@ -121,6 +123,28 @@ python -m http.server 5501 --directory web
 
 Open **http://127.0.0.1:5501** (dashboard) · **http://127.0.0.1:8000/docs** (Swagger).
 > Port 5500 is often taken by VS Code's Live Preview — the API allows CORS for 5500 **and** 5501.
+
+## Deploying on Vercel
+
+Import the Git repository into Vercel and keep the project root set to the repository
+root. Before deploying, add these environment variables in **Project Settings →
+Environment Variables**:
+
+- `DATABASE_URL`: a PostgreSQL connection string. Use the provider's pooled URL where
+  available, and URL-encode special characters in the password.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`: optional; required only for
+  sending password-reset emails.
+
+`vercel.json` routes requests to the FastAPI function. The app serves the pages in `web/`
+and the `/api/*` endpoints from the same domain. The trained model (`ml/model.pkl`) and
+evaluation data are included in the function bundle. The target database must already
+contain the invoice data and `label_thresholds` table; the API creates its prediction and
+authentication tables. Run `python -m api.seed_admin` once against that same database to
+create the first account.
+
+If a deployment still returns `500 FUNCTION_INVOCATION_FAILED`, open the failed
+deployment's **Functions → Logs** in Vercel and check that `DATABASE_URL` is set and
+reachable. Do not commit `.env` or paste database/SMTP credentials into source files.
 
 ## Dataset & model analysis (`analysis.html`)
 

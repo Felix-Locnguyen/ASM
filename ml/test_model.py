@@ -9,7 +9,10 @@ import pandas as pd
 from sklearn.metrics import accuracy_score, confusion_matrix
 from sklearn.model_selection import train_test_split
 
-from ASM.ASM.ml.common import MODEL_PATH, get_engine
+if __package__:
+    from ml.common import MODEL_PATH, get_engine
+else:
+    from common import MODEL_PATH, get_engine
 
 FEATURES = ["n_lines", "total_qty", "avg_price", "max_price",
             "n_unique_items", "day_of_week", "country"]

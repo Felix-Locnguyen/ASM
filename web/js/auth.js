@@ -1,5 +1,5 @@
 /* Login + 3-step password reset (Request OTP -> Verify OTP -> Set new password) */
-const AUTH = "http://127.0.0.1:8000/api/auth";
+const AUTH = "/api/auth";
 const state = { email: "", resetToken: "" };
 let resendTimer = null;
 

@@ -19,7 +19,10 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from ASM.ASM.ml.common import MODEL_PATH, get_engine
+if __package__:
+    from ml.common import MODEL_PATH, get_engine
+else:
+    from common import MODEL_PATH, get_engine
 
 NUMERIC = ["n_lines", "total_qty", "avg_price", "max_price", "n_unique_items"]
 CATEGORICAL = ["country"]

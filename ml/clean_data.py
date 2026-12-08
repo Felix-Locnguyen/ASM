@@ -11,7 +11,10 @@ TARGET = priority, cut from total_amount by percentile p50 / p90:
 """
 import pandas as pd
 
-from ASM.ASM.ml.common import get_engine
+if __package__:
+    from ml.common import get_engine
+else:
+    from common import get_engine
 
 
 def main():

@@ -1,5 +1,5 @@
 /* Dashboard: load /api/stats + /api/invoices, draw charts and table */
-const API = "http://127.0.0.1:8000/api";
+const API = "/api";
 
 const state = { page: 1, limit: 20, priority: "", country: "" };
 

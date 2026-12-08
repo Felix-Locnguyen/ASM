@@ -11,16 +11,12 @@ MODEL_PATH = ROOT / "ml" / "model.pkl"
 METRICS_PATH = ROOT / "ml" / "metrics.json"
 TESTSET_PATH = ROOT / "ml" / "test_set.pkl"
 
-# Supabase via IPv4 pooler (direct db.*.supabase.co is IPv6-only); @ must be %40 in URLs.
-# Override with env DATABASE_URL, e.g. local: postgresql+psycopg2://postgres:123456@localhost:5432/ASM
-DEFAULT_DATABASE_URL = (
-    "postgresql+psycopg2://postgres.xugpppvdpbhuiiclqmkz:Locnguyenapp%402007"
-    "@aws-1-ap-south-1.pooler.supabase.com:5432/postgres?sslmode=require"
-)
-
 
 def database_url() -> str:
-    return os.getenv("DATABASE_URL", DEFAULT_DATABASE_URL)
+    url = os.getenv("DATABASE_URL")
+    if not url:
+        raise RuntimeError("DATABASE_URL is required; set it in your environment.")
+    return url
 
 
 def get_engine():

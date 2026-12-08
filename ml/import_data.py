@@ -2,7 +2,10 @@
 
 Run: python ml/import_data.py
 """
-from ASM.ASM.ml.common import DATA_CSV, connect
+if __package__:
+    from ml.common import DATA_CSV, connect
+else:
+    from common import DATA_CSV, connect
 
 
 def main():

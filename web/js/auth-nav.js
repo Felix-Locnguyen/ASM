@@ -1,5 +1,5 @@
 /* Shared nav auth state: shows "Login" or "<email> — Logout" on every page. */
-const AUTH_API = "http://127.0.0.1:8000/api/auth";
+const AUTH_API = "/api/auth";
 
 const getToken = () => localStorage.getItem("asm_token");
 const clearToken = () => localStorage.removeItem("asm_token");

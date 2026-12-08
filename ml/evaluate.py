@@ -21,7 +21,10 @@ from sklearn.metrics import (average_precision_score, classification_report,
                              roc_auc_score, roc_curve)
 from sklearn.model_selection import train_test_split
 
-from ASM.ASM.ml.common import MODEL_PATH, ROOT, get_engine
+if __package__:
+    from ml.common import MODEL_PATH, ROOT, get_engine
+else:
+    from common import MODEL_PATH, ROOT, get_engine
 
 CLASSES = ["High", "Medium", "Low"]
 FEATURES = ["n_lines", "total_qty", "avg_price", "max_price",
