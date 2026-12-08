@@ -1,20 +1,19 @@
-"""Shared API config: project root, DB URL and model path."""
+"""Cấu hình chung cho API: thư mục gốc dự án, chuỗi kết nối DB và đường dẫn file model."""
 
 import sys
 from pathlib import Path
 
-# Absolute path, then go up 2 levels to the project root (from api/config.py)
 ROOT_DIR = Path(__file__).resolve().parents[1]
 
-# Add the project root to sys.path so the `ml` package imports when run directly
+# Thêm thư mục gốc dự án vào sys.path để có thể import package `ml` khi chạy file trực tiếp
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-# Reuse the `ml` layer's DB URL builder to keep API and training in sync
+# Tái sử dụng hàm tạo DB URL của tầng `ml` để giữ đồng bộ giữa API và quá trình huấn luyện (training)
 from ml.common import database_url
 
-# Database connection string for the API
+# Chuỗi kết nối cơ sở dữ liệu (Database connection string) dùng cho API
 DATABASE_URL = database_url()
 
-# Path to the trained model file
+# Đường dẫn tới file model đã huấn luyện
 MODEL_PATH = ROOT_DIR / "ml" / "model.pkl"

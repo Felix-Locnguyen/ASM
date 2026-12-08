@@ -1,4 +1,4 @@
-"""Schemas: what comes in / goes out as JSON."""
+"""Schemas: định nghĩa cấu trúc dữ liệu JSON đầu vào (request) và đầu ra (response)."""
 import json
 from datetime import datetime
 from typing import List
@@ -20,7 +20,7 @@ class PredictIn(BaseModel):
 
 class PredictOut(BaseModel):
     id: int
-    priority: str               # High | Medium | Low
+    priority: str               # Nhãn mức độ ưu tiên: High | Medium | Low
     confidence: float
     probabilities: dict[str, float]
     total_amount: float
@@ -30,7 +30,7 @@ class PredictOut(BaseModel):
 
 # ---------- Invoices ----------
 class InvoiceOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)  # read straight from ORM object
+    model_config = ConfigDict(from_attributes=True)  # đọc trực tiếp các thuộc tính từ object ORM của SQLAlchemy
 
     invoice_no: str
     customer_id: str
@@ -82,10 +82,10 @@ class MonthStat(BaseModel):
 
 
 class LabelThresholds(BaseModel):
-    """What the target `priority` means: where Low/Medium/High are cut."""
-    target: str        # always "priority"
+    """Ý nghĩa của nhãn mục tiêu `priority`: ngưỡng phân tách Low / Medium / High."""
+    target: str        # luôn là "priority"
     low_max: float     # total_amount <= low_max   -> Low
-    medium_max: float  # total_amount <= medium_max -> Medium
+    medium_max: float  # total_amount <= medium_max -> Medium (lớn hơn medium_max -> High)
 
 
 class StatsOut(BaseModel):
@@ -115,7 +115,7 @@ class PredictionOut(BaseModel):
     @field_validator("probabilities", mode="before")
     @classmethod
     def parse_json(cls, v):
-        # probabilities is stored as a text column -> turn it into a dict
+        # probabilities lưu ở DB dạng chuỗi text -> chuyển sang dict trước khi validate
         if isinstance(v, str):
             try:
                 return json.loads(v)
@@ -126,7 +126,7 @@ class PredictionOut(BaseModel):
 
 # ---------- Auth ----------
 class EmailIn(BaseModel):
-    """Base for requests carrying an email: trimmed + lowercased + basic check."""
+    """Schema cơ sở cho các request có email: cắt khoảng trắng, viết thường và kiểm tra định dạng cơ bản."""
 
     email: str = Field(min_length=5, max_length=255)
 
@@ -154,7 +154,7 @@ class UserOut(BaseModel):
 
 
 class AuthOut(BaseModel):
-    token: str          # raw session token -> the client stores it
+    token: str          # token phiên bản gốc (raw) -> client lưu lại để gửi kèm các request sau
     user: UserOut
 
 

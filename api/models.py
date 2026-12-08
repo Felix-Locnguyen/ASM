@@ -1,4 +1,4 @@
-"""Database tables."""
+"""Các bảng trong cơ sở dữ liệu."""
 from datetime import datetime
 
 from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, String, Text
@@ -7,102 +7,102 @@ from .database import Base
 
 
 class Invoice(Base):
-    """One row per invoice (created by ml/clean_data.py)."""
+    """Mỗi dòng tương ứng một hóa đơn (được tạo bởi ml/clean_data.py)."""
 
-    # invoices table
-    # invoice_no: invoice number (primary key)
-    # customer_id: customer id
-    # country: country/region of the transaction
-    # invoice_date: invoice timestamp
-    # n_lines: total detail lines on the invoice
-    # total_qty: total quantity of products sold
-    # avg_price: average unit price on the invoice
-    # max_price: highest unit price on the invoice
-    # n_unique_items: number of distinct items (SKUs)
-    # total_amount: total invoice value
-    # priority: target label (High | Medium | Low)
+    # Bảng invoices
+    # invoice_no: mã hóa đơn (khóa chính)
+    # customer_id: mã khách hàng
+    # country: quốc gia/khu vực của giao dịch
+    # invoice_date: thời điểm lập hóa đơn
+    # n_lines: tổng số dòng chi tiết trên hóa đơn
+    # total_qty: tổng số lượng sản phẩm đã bán
+    # avg_price: đơn giá trung bình trên hóa đơn
+    # max_price: đơn giá cao nhất trên hóa đơn
+    # n_unique_items: số lượng mặt hàng khác nhau (SKUs)
+    # total_amount: tổng giá trị hóa đơn
+    # priority: nhãn mục tiêu (High | Medium | Low)
 
     __tablename__ = "invoices"
 
-    invoice_no = Column(String(32), primary_key=True)       
-    customer_id = Column(String(64), nullable=False)        
-    country = Column(String(128), nullable=False)      
-    invoice_date = Column(DateTime, nullable=False)        
-    n_lines = Column(Integer, nullable=False)               
-    total_qty = Column(Integer, nullable=False)             
-    avg_price = Column(Float, nullable=False)               
-    max_price = Column(Float, nullable=False)               
-    n_unique_items = Column(Integer, nullable=False)        
-    total_amount = Column(Float, nullable=False)            
-    priority = Column(String(16), nullable=False)           
+    invoice_no = Column(String(32), primary_key=True)
+    customer_id = Column(String(64), nullable=False)
+    country = Column(String(128), nullable=False)
+    invoice_date = Column(DateTime, nullable=False)
+    n_lines = Column(Integer, nullable=False)
+    total_qty = Column(Integer, nullable=False)
+    avg_price = Column(Float, nullable=False)
+    max_price = Column(Float, nullable=False)
+    n_unique_items = Column(Integer, nullable=False)
+    total_amount = Column(Float, nullable=False)
+    priority = Column(String(16), nullable=False)
 
 
 class Prediction(Base):
-    """Stores each POST /api/predict call for display on the web UI."""
+    """Lưu lại từng lượt gọi POST /api/predict để hiển thị trên giao diện web."""
 
-    # predictions table
-    # id: auto-increment primary key
-    # country: input country of the prediction request
-    # n_items: input number of items
-    # total_qty: input total quantity
-    # total_amount: input total value
-    # priority: predicted priority label
-    # confidence: confidence of the top predicted label
-    # probabilities: per-class probabilities as a JSON string
-    # created_at: record creation time (UTC)
+    # Bảng predictions
+    # id: khóa chính tự tăng
+    # country: quốc gia đầu vào của yêu cầu dự đoán
+    # n_items: số lượng mặt hàng đầu vào
+    # total_qty: tổng số lượng đầu vào
+    # total_amount: tổng giá trị đầu vào
+    # priority: nhãn mức độ ưu tiên được dự đoán
+    # confidence: độ tin cậy của nhãn dự đoán cao nhất
+    # probabilities: xác suất của từng lớp dưới dạng chuỗi JSON
+    # created_at: thời điểm tạo bản ghi (UTC)
     __tablename__ = "predictions"
 
-    id = Column(Integer, primary_key=True, autoincrement=True) 
-    country = Column(String(128), nullable=False)              
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    country = Column(String(128), nullable=False)
     n_items = Column(Integer, nullable=False)
     total_qty = Column(Integer, nullable=False, default=0)
-    total_amount = Column(Float, nullable=False)               
-    priority = Column(String(16), nullable=False)              
-    confidence = Column(Float, nullable=False)                
-    probabilities = Column(Text, nullable=False)           
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow) 
+    total_amount = Column(Float, nullable=False)
+    priority = Column(String(16), nullable=False)
+    confidence = Column(Float, nullable=False)
+    probabilities = Column(Text, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
 
 
 class User(Base):
-    """Login account. Passwords are bcrypt hashes — never plaintext."""
+    """Tài khoản đăng nhập. Mật khẩu lưu dưới dạng hash bcrypt — không bao giờ lưu dạng thuần."""
 
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     email = Column(String(255), unique=True, nullable=False, index=True)
-    password_hash = Column(String(128), nullable=False)       # bcrypt, 60 chars
+    password_hash = Column(String(128), nullable=False)       # hash bcrypt, dài 60 ký tự
     full_name = Column(String(128), nullable=False, default="")
-    role = Column(String(16), nullable=False, default="user")  # admin | user
+    role = Column(String(16), nullable=False, default="user")  # quyền: admin | user
     is_active = Column(Boolean, nullable=False, default=True)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
     updated_at = Column(DateTime, nullable=False, default=datetime.utcnow,
-                        onupdate=datetime.utcnow)
+                        onupdate=datetime.utcnow)  # tự cập nhật khi bản ghi thay đổi
 
 
 class OtpCode(Base):
-    """One row per password-reset OTP; the code is stored only as a SHA-256 hash."""
+    """Mỗi dòng là một mã OTP đặt lại mật khẩu; mã chỉ được lưu dưới dạng hash SHA-256."""
 
     __tablename__ = "otp_codes"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    code_hash = Column(String(64), nullable=False)            # sha256 of the 6-digit code
+    code_hash = Column(String(64), nullable=False)            # sha256 của mã OTP 6 chữ số
     purpose = Column(String(32), nullable=False, default="password_reset")
-    expires_at = Column(DateTime, nullable=False)             # +10 minutes
-    attempts = Column(Integer, nullable=False, default=0)     # max 5 failed verifies
-    is_used = Column(Boolean, nullable=False, default=False)  # consumed or invalidated
-    reset_token_hash = Column(String(64), nullable=True)      # set after a successful verify
-    reset_expires_at = Column(DateTime, nullable=True)
+    expires_at = Column(DateTime, nullable=False)             # thời điểm hết hạn (+10 phút)
+    attempts = Column(Integer, nullable=False, default=0)     # số lần xác thực sai (tối đa 5)
+    is_used = Column(Boolean, nullable=False, default=False)  # đã dùng hoặc đã bị vô hiệu hóa
+    reset_token_hash = Column(String(64), nullable=True)      # hash token đặt lại mật khẩu (tạo sau khi xác thực OTP thành công)
+    reset_expires_at = Column(DateTime, nullable=True)        # thời điểm hết hạn của reset token
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
 
 
 class UserSession(Base):
-    """Browser sessions: the client holds the raw token, we store its SHA-256."""
+    """Phiên đăng nhập của trình duyệt: client giữ token gốc, server lưu hash SHA-256."""
 
     __tablename__ = "user_sessions"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     token_hash = Column(String(64), unique=True, nullable=False)
-    expires_at = Column(DateTime, nullable=False)             # +7 days
+    expires_at = Column(DateTime, nullable=False)             # thời điểm hết hạn (+7 ngày)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)

@@ -16,6 +16,16 @@ def database_url() -> str:
     url = os.getenv("DATABASE_URL")
     if not url:
         raise RuntimeError("DATABASE_URL is required; set it in your environment.")
+    # Chuẩn hoá driver về psycopg2 (driver duy nhất có trong requirements.txt).
+    # Scheme `postgresql://` trần khiến SQLAlchemy 2.1 chọn dialect psycopg (v3)
+    # chưa được cài -> ModuleNotFoundError trên Vercel. `postgres://` (kiểu cũ)
+    # cũng không phải dialect hợp lệ.
+    if url.startswith("postgres://"):
+        url = "postgresql+psycopg2://" + url[len("postgres://"):]
+    elif url.startswith("postgresql://"):
+        url = "postgresql+psycopg2://" + url[len("postgresql://"):]
+    elif url.startswith("postgresql+psycopg://"):
+        url = "postgresql+psycopg2://" + url[len("postgresql+psycopg://"):]
     return url
 
 
