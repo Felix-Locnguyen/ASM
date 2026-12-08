@@ -9,7 +9,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine import make_url
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_CSV = ROOT / "data" / "data-raw" / "online_retail.csv"
+DATA_CSV = ROOT / "data-raw" / "online_retail.csv"
 MODEL_PATH = ROOT / "ml" / "model.pkl"
 METRICS_PATH = ROOT / "ml" / "metrics.json"
 TESTSET_PATH = ROOT / "ml" / "test_set.pkl"
