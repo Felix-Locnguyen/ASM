@@ -1,13 +1,19 @@
 {
+  "buildCommand": "cd web && npm install && npm run build",
+  "outputDirectory": "web/dist",
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/api/(.*)",
       "destination": "/api/index"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ],
   "functions": {
     "api/index.py": {
-      "includeFiles": "{web/**,ml/model.pkl,ml/evaluation.json}"
+      "includeFiles": "ml/model.pkl,ml/evaluation.json"
     }
   }
 }
