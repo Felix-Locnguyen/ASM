@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Invoice Classification</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">📦 Invoice Value Classification</div>
+    <nav>
+      <a href="index.html" class="active">Dashboard</a>
+      <a href="predict.html">Predict</a>
+      <a href="analysis.html">Analysis</a>
+      <a href="login.html" id="nav-auth">Login</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1>Dashboard</h1>
+
+    <!-- Stat cards -->
+    <section class="cards" id="stat-cards">
+      <div class="card"><div class="card-label">Total invoices</div><div class="card-value" id="card-total">—</div></div>
+      <div class="card"><div class="card-label">Total revenue</div><div class="card-value" id="card-revenue">—</div></div>
+      <div class="card"><div class="card-label">Avg invoice</div><div class="card-value" id="card-avg">—</div></div>
+      <div class="card card-high"><div class="card-label">High ratio</div><div class="card-value" id="card-high">—</div></div>
+    </section>
+
+    <!-- Small note explaining the target (what the model predicts) -->
+    <aside class="target-note" id="target-note">
+      <strong>Target = <code>priority</code>:</strong>
+      the class the model predicts, cut from the invoice's
+      <code>total_amount</code> —
+      <span id="target-note-body">Low ≤ … &lt; Medium ≤ … &lt; High</span>
+      (percentile p50 / p90 of the training data).
+    </aside>
+
+    <!-- Charts -->
+    <section class="charts">
+      <div class="chart-box">
+        <h3>Priority distribution (target)</h3>
+        <canvas id="chart-priority"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>Top countries by revenue</h3>
+        <canvas id="chart-countries"></canvas>
+      </div>
+      <div class="chart-box chart-wide">
+        <h3>Monthly revenue</h3>
+        <canvas id="chart-monthly"></canvas>
+      </div>
+    </section>
+
+    <!-- Invoice table -->
+    <section class="table-section">
+      <div class="table-header">
+        <h3>Invoices</h3>
+        <div class="filters">
+          <select id="filter-priority">
+            <option value="">All priorities</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+          <input id="filter-country" type="text" placeholder="Filter country...">
+        </div>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Invoice No</th><th>Customer</th><th>Country</th><th>Date</th>
+            <th>Lines</th><th>Total Qty</th><th>Total (£)</th><th>Priority</th>
+          </tr>
+        </thead>
+        <tbody id="invoice-rows">
+          <tr><td colspan="8" class="loading">Loading...</td></tr>
+        </tbody>
+      </table>
+
+      <div class="pagination">
+        <button id="page-prev">◀ Prev</button>
+        <span id="page-info">Page 1</span>
+        <button id="page-next">Next ▶</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">AI Web App — Smart Order Processing · FastAPI + PostgreSQL + Scikit-learn</footer>
+  <script src="js/app.js"></script>
+  <script src="js/auth-nav.js"></script>
+</body>
+</html>

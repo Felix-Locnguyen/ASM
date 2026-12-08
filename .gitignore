@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Env / secret
+.env
+
+# Local database & logs
+*.log
+
+# Training dataset (keep out of Git due to its size)
+/data/*.csv
+/data.zip
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store

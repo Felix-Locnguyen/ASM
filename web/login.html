@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in — Invoice Classification</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">📦 Invoice Value Classification</div>
+    <nav>
+      <a href="index.html">Dashboard</a>
+      <a href="predict.html">Predict</a>
+      <a href="analysis.html">Analysis</a>
+      <a href="login.html" id="nav-auth" class="active">Login</a>
+    </nav>
+  </header>
+
+  <main class="container auth-wrap">
+    <div class="auth-card">
+
+      <!-- ===== Sign in ===== -->
+      <div id="view-login">
+        <h1>Sign in</h1>
+        <div class="alert" id="alert-login" hidden></div>
+        <form id="form-login" novalidate>
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" autocomplete="email"
+                 placeholder="you@example.com" required>
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password"
+                 placeholder="Your password" required>
+          <button class="btn btn-primary" id="btn-login" type="submit">Sign in</button>
+        </form>
+        <p class="auth-links">
+          <a href="#" id="link-forgot">Forgot password?</a>
+        </p>
+      </div>
+
+      <!-- ===== Reset password (3 steps) ===== -->
+      <div id="view-reset" hidden>
+        <h1>Reset password</h1>
+        <ol class="stepper" id="stepper">
+          <li class="active" data-step="1">1 · Request code</li>
+          <li data-step="2">2 · Verify code</li>
+          <li data-step="3">3 · New password</li>
+        </ol>
+        <div class="alert" id="alert-reset" hidden></div>
+
+        <!-- Step 1: ask for the code -->
+        <div class="reset-step" id="step-1">
+          <p class="step-hint">We'll email you a 6-digit code (valid for 10 minutes).</p>
+          <form id="form-send" novalidate>
+            <label for="otp-email">Email</label>
+            <input id="otp-email" type="email" autocomplete="email"
+                   placeholder="you@example.com" required>
+            <button class="btn btn-primary" id="btn-send" type="submit">Send code</button>
+          </form>
+        </div>
+
+        <!-- Step 2: verify the code -->
+        <div class="reset-step" id="step-2" hidden>
+          <p class="step-hint">Enter the 6-digit code we emailed to
+            <strong id="otp-target"></strong>.</p>
+          <form id="form-verify" novalidate>
+            <div class="otp-row" id="otp-inputs">
+              <input class="otp-box" inputmode="numeric" maxlength="1" aria-label="Digit 1">
+              <input class="otp-box" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+              <input class="otp-box" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+              <input class="otp-box" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+              <input class="otp-box" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+              <input class="otp-box" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+            </div>
+            <button class="btn btn-primary" id="btn-verify" type="submit">Verify code</button>
+          </form>
+          <p class="auth-links">
+            <a href="#" id="link-back-email">← Change email</a>
+            <a href="#" id="link-resend">Resend code</a>
+          </p>
+          <p class="step-hint" id="resend-note"></p>
+        </div>
+
+        <!-- Step 3: set the new password -->
+        <div class="reset-step" id="step-3" hidden>
+          <p class="step-hint">Choose a new password (at least 8 characters).</p>
+          <form id="form-reset" novalidate>
+            <label for="new-password">New password</label>
+            <input id="new-password" type="password" autocomplete="new-password"
+                   placeholder="At least 8 characters" required>
+            <label for="new-password2">Confirm password</label>
+            <input id="new-password2" type="password" autocomplete="new-password"
+                   placeholder="Repeat the password" required>
+            <button class="btn btn-primary" id="btn-reset" type="submit">Set new password</button>
+          </form>
+        </div>
+
+        <p class="auth-links">
+          <a href="#" id="link-back-login">← Back to sign in</a>
+        </p>
+      </div>
+
+      <!-- ===== Already signed in ===== -->
+      <div id="view-signed" hidden>
+        <h1>Signed in</h1>
+        <div class="alert alert-success" id="alert-signed"></div>
+        <p class="step-hint">You are signed in as <strong id="signed-email"></strong>.</p>
+        <a class="btn btn-primary auth-btn" href="index.html">Go to dashboard</a>
+        <button class="btn btn-secondary auth-btn" id="btn-logout" type="button">Log out</button>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">AI Web App — Smart Order Processing · FastAPI + PostgreSQL + Scikit-learn</footer>
+  <script src="js/auth.js"></script>
+</body>
+</html>

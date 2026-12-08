@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Predict — Invoice Classification</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">📦 Invoice Value Classification</div>
+    <nav>
+      <a href="index.html">Dashboard</a>
+      <a href="predict.html" class="active">Predict</a>
+      <a href="analysis.html">Analysis</a>
+      <a href="login.html" id="nav-auth">Login</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1>Predict order priority</h1>
+    <p class="subtitle">Enter the order details — the ML model predicts High / Medium / Low.</p>
+
+    <!-- Small note explaining the target (what the model predicts) -->
+    <aside class="target-note" id="target-note">
+      <strong>Target = <code>priority</code>:</strong>
+      the class the model predicts, cut from the invoice's
+      <code>total_amount</code> —
+      <span id="target-note-body">Low ≤ … &lt; Medium ≤ … &lt; High</span>
+      (percentile p50 / p90 of the training data). The amount below is only
+      shown for reference — it is <em>not</em> fed to the model directly.
+    </aside>
+
+    <div class="predict-layout">
+      <!-- Input form -->
+      <section class="form-box">
+        <h3>Order details</h3>
+
+        <label for="country">Country</label>
+        <select id="country">
+          <option value="United Kingdom" selected>United Kingdom</option>
+          <option value="France">France</option>
+          <option value="Germany">Germany</option>
+          <option value="Netherlands">Netherlands</option>
+          <option value="EIRE">EIRE</option>
+          <option value="Spain">Spain</option>
+          <option value="Belgium">Belgium</option>
+          <option value="Switzerland">Switzerland</option>
+          <option value="Australia">Australia</option>
+          <option value="Portugal">Portugal</option>
+          <option value="Italy">Italy</option>
+          <option value="Norway">Norway</option>
+          <option value="Finland">Finland</option>
+          <option value="Sweden">Sweden</option>
+          <option value="Austria">Austria</option>
+          <option value="Denmark">Denmark</option>
+          <option value="Poland">Poland</option>
+          <option value="Japan">Japan</option>
+          <option value="USA">USA</option>
+          <option value="Canada">Canada</option>
+          <option value="Singapore">Singapore</option>
+          <option value="Unspecified">Unspecified</option>
+        </select>
+
+        <label>Order lines</label>
+        <div id="items">
+          <div class="item-row">
+            <input type="text" class="item-desc" placeholder="Product description" value="WHITE HANGING HEART T-LIGHT HOLDER">
+            <input type="number" class="item-qty" placeholder="Qty" min="1" value="10">
+            <input type="number" class="item-price" placeholder="Unit price £" min="0.01" step="0.01" value="4.95">
+            <button class="btn-remove" title="Remove line">✕</button>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button id="btn-add" class="btn btn-secondary">+ Add line</button>
+          <button id="btn-predict" class="btn btn-primary">🔮 Predict</button>
+        </div>
+      </section>
+
+      <!-- Result -->
+      <section class="result-box" id="result-box">
+        <h3>Prediction result</h3>
+        <div id="result-empty" class="result-empty">No prediction yet — enter an order and press "Predict".</div>
+
+        <div id="result-content" hidden>
+          <div class="result-badge" id="result-badge">—</div>
+          <div class="result-confidence" id="result-confidence">Confidence: —</div>
+
+          <div class="prob-list" id="prob-list"></div>
+
+          <div class="result-meta">
+            <div><span>Total amount</span><strong id="result-total">—</strong></div>
+            <div><span>Lines / Total qty</span><strong id="result-qty">—</strong></div>
+            <div><span>Prediction id</span><strong id="result-id">—</strong></div>
+          </div>
+
+          <p class="result-note" id="result-note"></p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Prediction history -->
+    <section class="table-section">
+      <h3>Prediction history</h3>
+      <table class="data-table">
+        <thead>
+          <tr><th>#</th><th>Time</th><th>Country</th><th>Lines</th>
+              <th>Total (£)</th><th>Result</th><th>Confidence</th></tr>
+        </thead>
+        <tbody id="history-rows">
+          <tr><td colspan="7" class="loading">Loading...</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="footer">AI Web App — Smart Order Processing · FastAPI + PostgreSQL + Scikit-learn</footer>
+  <script src="js/predict.js"></script>
+  <script src="js/auth-nav.js"></script>
+</body>
+</html>

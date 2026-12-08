@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analysis — Invoice Classification</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">📦 Invoice Value Classification</div>
+    <nav>
+      <a href="index.html">Dashboard</a>
+      <a href="predict.html">Predict</a>
+      <a href="analysis.html" class="active">Analysis</a>
+      <a href="login.html" id="nav-auth">Login</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1>Dataset &amp; Model Analysis</h1>
+    <p class="subtitle">EDA of the invoices dataset + evaluation of the trained model on the held-out test set.</p>
+
+    <div class="alert alert-error" id="analysis-error" hidden></div>
+    <p class="gen-note" id="gen-note"></p>
+
+    <!-- ===== Dataset ===== -->
+    <h2 class="section-title">Dataset</h2>
+    <section class="cards">
+      <div class="card"><div class="card-label">Invoices</div><div class="card-value" id="ds-total">—</div></div>
+      <div class="card">
+        <div class="card-label">Class imbalance (max : min)</div>
+        <div class="card-value" id="ds-ratio">—</div>
+        <div class="card-label" id="ds-imb-note"></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Imbalanced?</div>
+        <div class="card-value" id="ds-imbalanced">—</div>
+        <div class="card-label" id="ds-imbalanced-note"></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Columns with missing values</div>
+        <div class="card-value" id="ds-missing">—</div>
+        <div class="card-label" id="ds-missing-note"></div>
+      </div>
+    </section>
+
+    <section class="charts">
+      <div class="chart-box">
+        <h3>Class distribution (target <code>priority</code>)</h3>
+        <canvas id="chart-class"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>Missing values — raw_orders (%)</h3>
+        <canvas id="chart-missing"></canvas>
+        <div class="result-empty" id="missing-none" hidden>✓ No missing values in raw_orders.</div>
+      </div>
+    </section>
+
+    <section class="table-section">
+      <h3>Key feature summaries (invoices)</h3>
+      <table class="data-table">
+        <thead>
+          <tr><th>Feature</th><th>Min</th><th>Q1 (25%)</th><th>Median</th>
+              <th>Mean</th><th>Q3 (75%)</th><th>Max</th></tr>
+        </thead>
+        <tbody id="feature-rows">
+          <tr><td colspan="7" class="loading">Loading...</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===== Model evaluation ===== -->
+    <h2 class="section-title">Model evaluation (held-out test set)</h2>
+    <section class="cards">
+      <div class="card card-high"><div class="card-label">Accuracy</div><div class="card-value" id="ev-accuracy">—</div></div>
+      <div class="card"><div class="card-label">Macro ROC-AUC</div><div class="card-value" id="ev-auc">—</div></div>
+      <div class="card"><div class="card-label">Macro F1</div><div class="card-value" id="ev-f1">—</div></div>
+      <div class="card"><div class="card-label">Test samples</div><div class="card-value" id="ev-n">—</div></div>
+    </section>
+
+    <section class="charts">
+      <div class="chart-box">
+        <h3>ROC curve (one-vs-rest)</h3>
+        <canvas id="chart-roc"></canvas>
+        <p class="chart-note">★ = optimal threshold by Youden's J (hover for the value); dashed = random guess.</p>
+      </div>
+      <div class="chart-box">
+        <h3>Precision–Recall curve</h3>
+        <canvas id="chart-pr"></canvas>
+        <p class="chart-note">AP = average precision per class.</p>
+      </div>
+    </section>
+
+    <section class="charts">
+      <div class="chart-box">
+        <h3>Confusion matrix (rows = true, cols = predicted)</h3>
+        <table class="matrix-table" id="matrix-table"></table>
+      </div>
+      <div class="chart-box">
+        <h3>Metrics summary</h3>
+        <table class="data-table" id="metrics-table"></table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">AI Web App — Smart Order Processing · FastAPI + PostgreSQL + Scikit-learn</footer>
+  <script src="js/analysis.js"></script>
+  <script src="js/auth-nav.js"></script>
+</body>
+</html>
