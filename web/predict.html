@@ -100,6 +100,45 @@
       </section>
     </div>
 
+    <section class="table-section">
+      <div class="section-header">
+        <div>
+          <h3>Predict from CSV</h3>
+          <p class="subtitle">Upload raw transaction rows and get one prediction per invoice.</p>
+        </div>
+        <button id="btn-download-csv" class="btn btn-secondary" type="button" hidden>
+          Download results
+        </button>
+      </div>
+      <p class="chart-note">
+        Required columns: InvoiceNo, StockCode, Description, Quantity, InvoiceDate,
+        UnitPrice, Country. Maximum file size: 3 MiB. Cancelled and invalid rows are skipped.
+        Batch results are not added to prediction history.
+      </p>
+      <div class="csv-upload-controls">
+        <label for="csv-file">Transaction CSV</label>
+        <input id="csv-file" type="file" accept=".csv,text/csv">
+        <button id="btn-upload-predict" class="btn btn-primary" type="button">
+          Upload and predict
+        </button>
+      </div>
+      <p id="csv-status" class="csv-status" role="status" aria-live="polite"></p>
+      <div id="csv-results-wrap" class="csv-results-wrap" hidden>
+        <p id="csv-summary" class="chart-note"></p>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Invoice</th><th>Country</th><th>Lines</th><th>Total qty</th>
+                <th>Total (£)</th><th>Priority</th><th>Confidence</th>
+              </tr>
+            </thead>
+            <tbody id="csv-result-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- Prediction history -->
     <section class="table-section">
       <h3>Prediction history</h3>

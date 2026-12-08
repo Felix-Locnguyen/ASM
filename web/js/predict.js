@@ -109,6 +109,107 @@ function showResult(data) {
   document.getElementById("result-note").textContent = NOTES[data.priority] || "";
 }
 
+// ===== Batch CSV prediction =====
+let csvPredictionResults = [];
+
+function setCsvStatus(message, kind = "") {
+  const status = document.getElementById("csv-status");
+  status.textContent = message;
+  status.className = `csv-status ${kind}`.trim();
+}
+
+function renderCsvResults(data) {
+  csvPredictionResults = data.results;
+  const tbody = document.getElementById("csv-result-rows");
+  tbody.replaceChildren();
+
+  for (const result of data.results) {
+    const row = document.createElement("tr");
+    const values = [
+      result.invoice_no,
+      result.country,
+      fmtInt(result.n_lines),
+      fmtInt(result.total_qty),
+      fmtMoney(result.total_amount),
+      result.priority,
+      `${(result.confidence * 100).toFixed(1)}%`,
+    ];
+    for (const value of values) {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      if (value === result.priority) cell.className = "csv-priority";
+      row.appendChild(cell);
+    }
+    tbody.appendChild(row);
+  }
+
+  document.getElementById("csv-summary").textContent =
+    `${data.invoice_count} invoices predicted from ${fmtInt(data.rows_used)} valid rows; ` +
+    `${fmtInt(data.rows_ignored)} invalid or cancelled rows skipped.`;
+  document.getElementById("csv-results-wrap").hidden = false;
+  document.getElementById("btn-download-csv").hidden = data.results.length === 0;
+}
+
+async function predictCsv() {
+  const input = document.getElementById("csv-file");
+  const file = input.files[0];
+  if (!file) {
+    setCsvStatus("Select a CSV file first.", "error");
+    return;
+  }
+  if (!file.name.toLowerCase().endsWith(".csv")) {
+    setCsvStatus("Please select a .csv file.", "error");
+    return;
+  }
+  if (file.size > 3 * 1024 * 1024) {
+    setCsvStatus("File is too large. Maximum upload size is 3 MiB.", "error");
+    return;
+  }
+
+  const button = document.getElementById("btn-upload-predict");
+  button.disabled = true;
+  button.textContent = "Uploading and predicting...";
+  setCsvStatus("");
+  try {
+    const form = new FormData();
+    form.append("file", file);
+    const response = await fetch(`${API}/predict/upload`, {
+      method: "POST",
+      body: form,
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.detail || `HTTP ${response.status}`);
+    }
+    renderCsvResults(data);
+    setCsvStatus("CSV prediction completed.", "success");
+  } catch (error) {
+    setCsvStatus(`CSV prediction failed: ${error.message}`, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Upload and predict";
+  }
+}
+
+function downloadCsvResults() {
+  if (!csvPredictionResults.length) return;
+  const columns = [
+    "invoice_no", "country", "invoice_date", "n_lines", "total_qty",
+    "total_amount", "priority", "confidence",
+  ];
+  const escapeCsv = (value) => `"${String(value ?? "").replaceAll('"', '""')}"`;
+  const content = [
+    columns.join(","),
+    ...csvPredictionResults.map((row) => columns.map((column) => escapeCsv(row[column])).join(",")),
+  ].join("\r\n");
+  const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "invoice-predictions.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 // ===== History =====
 async function loadHistory() {
   const tbody = document.getElementById("history-rows");
@@ -143,5 +244,7 @@ async function loadTargetNote() {
 }
 
 document.getElementById("btn-predict").addEventListener("click", doPredict);
+document.getElementById("btn-upload-predict").addEventListener("click", predictCsv);
+document.getElementById("btn-download-csv").addEventListener("click", downloadCsvResults);
 loadHistory();
 loadTargetNote();

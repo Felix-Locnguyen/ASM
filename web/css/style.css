@@ -141,6 +141,38 @@ h3 { font-size: 16px; margin-bottom: 14px; }
   border-color: var(--primary);
 }
 
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.section-header h3 { margin-bottom: 6px; }
+.section-header .subtitle { margin-bottom: 0; }
+.csv-upload-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.csv-upload-controls label { font-size: 14px; font-weight: 600; }
+.csv-upload-controls input[type="file"] {
+  flex: 1;
+  min-width: 220px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.csv-status { min-height: 20px; margin: 12px 0 0; font-size: 14px; }
+.csv-status.error { color: #991b1b; }
+.csv-status.success { color: #166534; }
+.csv-results-wrap { margin-top: 16px; }
+.table-scroll { overflow-x: auto; }
+.table-scroll .data-table { min-width: 720px; }
+.csv-priority { font-weight: 700; }
+
 .data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .data-table th {
   text-align: left;

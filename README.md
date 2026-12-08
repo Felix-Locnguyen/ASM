@@ -73,6 +73,7 @@ ASM/
 | Method | Endpoint | Description |
 |---|---|---|
 | `POST` | `/api/predict` | Order lines + country → predicted High/Medium/Low + probabilities (saved to `predictions`) |
+| `POST` | `/api/predict/upload` | Raw transaction CSV (max 3 MiB) → predictions grouped by invoice; results are downloadable and not saved to history |
 | `GET` | `/api/predictions?limit=` | Recent prediction history |
 | `GET` | `/api/invoices?page&limit&priority&country` | Invoice list (paginated, filterable) |
 | `GET` | `/api/invoices/{invoice_no}` | Invoice detail with its raw line items |
@@ -85,6 +86,18 @@ ASM/
 | `POST` | `/api/auth/verify-otp` | Step 2: check the code → single-use reset token |
 | `POST` | `/api/auth/reset-password` | Step 3: set the new password, revoke all sessions |
 | `GET` | `/api/health` | Health check (model_loaded, database) |
+
+### Batch prediction from CSV
+
+On `predict.html`, select a UTF-8 CSV of raw transactions and choose **Upload and
+predict**. Required column names (case-insensitive): `InvoiceNo`, `StockCode`,
+`Description`, `Quantity`, `InvoiceDate`, `UnitPrice`, and `Country`. Each invoice may
+span multiple rows; the API aggregates its features and returns one prediction per
+invoice. Cancelled invoices and invalid transaction rows are skipped.
+
+Uploads are limited to **3 MiB** and **2,000 invoices** per request to fit serverless
+request/runtime limits. Results appear in the page and can be downloaded as a CSV; batch
+predictions are not saved to the database history.
 
 Example:
 
@@ -115,7 +128,7 @@ python ml/evaluate.py        # EDA + ROC/PR/metrics → ml/evaluation.json
 
 # 2. API (port 8000)
 uvicorn api.main:app --reload
-python -m api.seed_admin     # first login account — run ONCE (prints the password)
+python -m api.seed_admin     # create/reset admin; enter password securely in terminal
 
 # 3. WEB (port 5501) — in another terminal
 python -m http.server 5501 --directory web
@@ -139,8 +152,8 @@ Environment Variables**:
 and the `/api/*` endpoints from the same domain. The trained model (`ml/model.pkl`) and
 evaluation data are included in the function bundle. The target database must already
 contain the invoice data and `label_thresholds` table; the API creates its prediction and
-authentication tables. Run `python -m api.seed_admin` once against that same database to
-create the first account.
+authentication tables. Run `python -m api.seed_admin` against that same database to
+create or reset the admin account; the script prompts for a password without displaying it.
 
 If a deployment still returns `500 FUNCTION_INVOCATION_FAILED`, open the failed
 deployment's **Functions → Logs** in Vercel and check that `DATABASE_URL` is set and
@@ -166,8 +179,8 @@ Rerun `python ml/evaluate.py` after retraining to refresh the page.
 - **Tables** (created at API startup): `users` (bcrypt password hash, role `admin|user`),
   `otp_codes` (SHA-256 of the 6-digit code, 10-minute expiry, max 5 attempts, single use)
   and `user_sessions` (SHA-256 of the bearer token, 7-day lifetime).
-- **First account**: `python -m api.seed_admin` → creates `admin@local.dev` and prints a
-  random password **once**.
+- **Admin account**: `python -m api.seed_admin` → creates or resets `admin@local.dev`;
+  enter and confirm the password securely in the terminal. Existing sessions are revoked.
 - **Login**: `POST /api/auth/login` (bcrypt, constant-time even for unknown emails) →
   token in `localStorage`; every page restores the state via `GET /api/auth/me` and shows
   the account in the nav (`auth-nav.js`).
